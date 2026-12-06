@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Driver account settings, vehicle metadata, shift threshold, and overtime payout rates.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Display name of the driver.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "vehicleNumber": {
+          "type": "string",
+          "description": "Vehicle registration plate number.",
+          "maxLength": 32
+        },
+        "vehicleModel": {
+          "type": "string",
+          "description": "Vehicle make and model.",
+          "maxLength": 64
+        },
+        "currency": {
+          "type": "string",
+          "description": "Preferred currency code for expenses and overtime payouts.",
+          "enum": ["INR", "USD", "AED", "EUR", "GBP"]
+        },
+        "standardShiftHours": {
+          "type": "number",
+          "description": "Regular daily shift threshold in hours before overtime applies."
+        },
+        "overtimeHourlyRate": {
+          "type": "number",
+          "description": "Hourly overtime compensation rate."
+        },
+        "monthlyBaseSalary": {
+          "type": "number",
+          "description": "Optional monthly fixed retainer/salary for full settlement statements."
+        },
+        "defaultNightAllowance": {
+          "type": "number",
+          "description": "Default nightly outstation hold allowance rate."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "driverName",
+        "vehicleNumber",
+        "vehicleModel",
+        "currency",
+        "standardShiftHours",
+        "overtimeHourlyRate",
+        "monthlyBaseSalary",
+        "defaultNightAllowance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LogEntry": {
+      "title": "LogEntry",
+      "description": "A single daily driver duty, odometer, overtime, and trip expense record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique log entry identifier matching the Firestore document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated owner UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Log date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timeIn": {
+          "type": "string",
+          "description": "Duty start time in HH:mm 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "timeOut": {
+          "type": "string",
+          "description": "Duty end time in HH:mm 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "startKm": {
+          "type": "number",
+          "description": "Starting odometer reading in kilometers."
+        },
+        "endKm": {
+          "type": "number",
+          "description": "Ending odometer reading in kilometers."
+        },
+        "totalKm": {
+          "type": "number",
+          "description": "Total distance traveled (endKm - startKm)."
+        },
+        "dutyHours": {
+          "type": "number",
+          "description": "Total duty duration in decimal hours."
+        },
+        "overtimeHours": {
+          "type": "number",
+          "description": "Overtime duration in decimal hours."
+        },
+        "overtimeManualOverride": {
+          "type": "boolean",
+          "description": "Whether overtime hours were manually overridden by the user."
+        },
+        "advance": {
+          "type": "number",
+          "description": "Cash advance received for the shift or trip."
+        },
+        "parkingCharges": {
+          "type": "number",
+          "description": "Parking fees incurred."
+        },
+        "fuelCost": {
+          "type": "number",
+          "description": "Fuel expenditure incurred."
+        },
+        "fuelLiters": {
+          "type": "number",
+          "description": "Optional fuel volume purchased in liters for mileage analysis."
+        },
+        "tolls": {
+          "type": "number",
+          "description": "Toll charges incurred."
+        },
+        "nightAllowance": {
+          "type": "number",
+          "description": "Night hold or outstation allowance earned for the shift."
+        },
+        "extraAllowance": {
+          "type": "number",
+          "description": "Event, wedding, food, or special duty allowance earned."
+        },
+        "tripType": {
+          "type": "string",
+          "description": "Category of duty shift or attendance status.",
+          "enum": [
+            "Local",
+            "Outstation",
+            "Outstation Hold",
+            "Event / Wedding",
+            "Airport",
+            "Night Duty",
+            "Standby / No Work",
+            "Leave / Off",
+            "Maintenance"
+          ]
+        },
+        "vehicleNumber": {
+          "type": "string",
+          "description": "Registration number of the car driven for this shift.",
+          "maxLength": 32
+        },
+        "route": {
+          "type": "string",
+          "description": "Primary route or destination summary.",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional receipt references or trip remarks.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was last modified."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "date",
+        "timeIn",
+        "timeOut",
+        "startKm",
+        "endKm",
+        "totalKm",
+        "dutyHours",
+        "overtimeHours",
+        "overtimeManualOverride",
+        "advance",
+        "parkingCharges",
+        "fuelCost",
+        "fuelLiters",
+        "tolls",
+        "nightAllowance",
+        "extraAllowance",
+        "tripType",
+        "vehicleNumber",
+        "route",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/DriverProfile"
+      },
+      "description": "Private driver profile and rate configuration scoped to the authenticated user."
+    },
+    "/users/{userId}/logEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LogEntry"
+      },
+      "description": "Subcollection storing daily driver duty, odometer, overtime, and trip expense logs."
+    }
+  }
+}
