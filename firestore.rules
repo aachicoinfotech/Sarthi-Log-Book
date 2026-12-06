@@ -1,0 +1,303 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isValidDriverProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'driverName',
+          'vehicleNumber',
+          'vehicleModel',
+          'currency',
+          'standardShiftHours',
+          'overtimeHourlyRate',
+          'monthlyBaseSalary',
+          'defaultNightAllowance',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'driverName',
+          'vehicleNumber',
+          'vehicleModel',
+          'currency',
+          'standardShiftHours',
+          'overtimeHourlyRate',
+          'monthlyBaseSalary',
+          'defaultNightAllowance',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.uid == userId &&
+        data.driverName is string &&
+        data.driverName.size() >= 1 &&
+        data.driverName.size() <= 100 &&
+        data.vehicleNumber is string &&
+        data.vehicleNumber.size() <= 32 &&
+        data.vehicleModel is string &&
+        data.vehicleModel.size() <= 64 &&
+        data.currency in ['INR', 'USD', 'AED', 'EUR', 'GBP'] &&
+        isNumber(data.standardShiftHours) &&
+        data.standardShiftHours >= 1 &&
+        data.standardShiftHours <= 24 &&
+        isNumber(data.overtimeHourlyRate) &&
+        data.overtimeHourlyRate >= 0 &&
+        data.overtimeHourlyRate <= 100000 &&
+        isNumber(data.monthlyBaseSalary) &&
+        data.monthlyBaseSalary >= 0 &&
+        data.monthlyBaseSalary <= 10000000 &&
+        isNumber(data.defaultNightAllowance) &&
+        data.defaultNightAllowance >= 0 &&
+        data.defaultNightAllowance <= 100000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLogEntry(data, userId, entryId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'date',
+          'timeIn',
+          'timeOut',
+          'startKm',
+          'endKm',
+          'totalKm',
+          'dutyHours',
+          'overtimeHours',
+          'overtimeManualOverride',
+          'advance',
+          'parkingCharges',
+          'fuelCost',
+          'fuelLiters',
+          'tolls',
+          'nightAllowance',
+          'extraAllowance',
+          'tripType',
+          'vehicleNumber',
+          'route',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'date',
+          'timeIn',
+          'timeOut',
+          'startKm',
+          'endKm',
+          'totalKm',
+          'dutyHours',
+          'overtimeHours',
+          'overtimeManualOverride',
+          'advance',
+          'parkingCharges',
+          'fuelCost',
+          'fuelLiters',
+          'tolls',
+          'nightAllowance',
+          'extraAllowance',
+          'tripType',
+          'vehicleNumber',
+          'route',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == entryId &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.timeIn is string &&
+        data.timeIn.size() == 5 &&
+        data.timeIn.matches('^[0-9]{2}:[0-9]{2}$') &&
+        data.timeOut is string &&
+        data.timeOut.size() == 5 &&
+        data.timeOut.matches('^[0-9]{2}:[0-9]{2}$') &&
+        isNumber(data.startKm) &&
+        data.startKm >= 0 &&
+        data.startKm <= 10000000 &&
+        isNumber(data.endKm) &&
+        data.endKm >= data.startKm &&
+        data.endKm <= 10000000 &&
+        isNumber(data.totalKm) &&
+        data.totalKm >= 0 &&
+        data.totalKm <= 100000 &&
+        isNumber(data.dutyHours) &&
+        data.dutyHours >= 0 &&
+        data.dutyHours <= 48 &&
+        isNumber(data.overtimeHours) &&
+        data.overtimeHours >= 0 &&
+        data.overtimeHours <= 48 &&
+        data.overtimeManualOverride is bool &&
+        isNumber(data.advance) &&
+        data.advance >= 0 &&
+        data.advance <= 10000000 &&
+        isNumber(data.parkingCharges) &&
+        data.parkingCharges >= 0 &&
+        data.parkingCharges <= 1000000 &&
+        isNumber(data.fuelCost) &&
+        data.fuelCost >= 0 &&
+        data.fuelCost <= 1000000 &&
+        isNumber(data.fuelLiters) &&
+        data.fuelLiters >= 0 &&
+        data.fuelLiters <= 10000 &&
+        isNumber(data.tolls) &&
+        data.tolls >= 0 &&
+        data.tolls <= 1000000 &&
+        isNumber(data.nightAllowance) &&
+        data.nightAllowance >= 0 &&
+        data.nightAllowance <= 1000000 &&
+        isNumber(data.extraAllowance) &&
+        data.extraAllowance >= 0 &&
+        data.extraAllowance <= 1000000 &&
+        data.tripType in [
+          'Local',
+          'Outstation',
+          'Outstation Hold',
+          'Event / Wedding',
+          'Airport',
+          'Night Duty',
+          'Standby / No Work',
+          'Leave / Off',
+          'Maintenance'
+        ] &&
+        data.vehicleNumber is string &&
+        data.vehicleNumber.size() <= 32 &&
+        data.route is string &&
+        data.route.size() <= 160 &&
+        data.notes is string &&
+        data.notes.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidDriverProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidDriverProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'driverName',
+          'vehicleNumber',
+          'vehicleModel',
+          'currency',
+          'standardShiftHours',
+          'overtimeHourlyRate',
+          'monthlyBaseSalary',
+          'defaultNightAllowance',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /logEntries/{entryId} {
+        allow get: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid;
+        allow list: if isValidId(userId) &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidLogEntry(incoming(), userId, entryId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          isValidLogEntry(incoming(), userId, entryId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'date',
+            'timeIn',
+            'timeOut',
+            'startKm',
+            'endKm',
+            'totalKm',
+            'dutyHours',
+            'overtimeHours',
+            'overtimeManualOverride',
+            'advance',
+            'parkingCharges',
+            'fuelCost',
+            'fuelLiters',
+            'tolls',
+            'nightAllowance',
+            'extraAllowance',
+            'tripType',
+            'vehicleNumber',
+            'route',
+            'notes',
+            'updatedAt'
+          ]) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow delete: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isVerifiedUser() &&
+          isOwner(userId) &&
+          existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
